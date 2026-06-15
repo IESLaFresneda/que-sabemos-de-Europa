@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juegos sobre Europa | IES La Fresneda</title>
+  <style>
+    :root {
+      --eu-blue: #003399;
+      --eu-blue-2: #001d63;
+      --eu-blue-3: #000b2e;
+      --eu-yellow: #ffcc00;
+      --eu-yellow-soft: #ffe66d;
+      --ink: #eef4ff;
+      --muted: #9fb5ff;
+      --danger: #ff5f7e;
+      --ok: #35ffb8;
+      --card: rgba(0, 20, 89, 0.86);
+      --scanline: rgba(255, 255, 255, 0.055);
+      --shadow: rgba(0, 0, 0, 0.42);
+      --pixel: "Courier New", Consolas, "Lucida Console", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--pixel);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 204, 0, 0.18), transparent 18rem),
+        radial-gradient(circle at 80% 10%, rgba(255, 204, 0, 0.12), transparent 14rem),
+        linear-gradient(135deg, var(--eu-blue-3) 0%, var(--eu-blue) 52%, #050814 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(var(--scanline) 50%, transparent 50%),
+        linear-gradient(90deg, rgba(255, 204, 0, 0.035), rgba(0, 0, 0, 0.03), rgba(255, 204, 0, 0.035));
+      background-size: 100% 4px, 6px 100%;
+      mix-blend-mode: screen;
+      z-index: 40;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 52%, rgba(0, 0, 0, 0.46) 100%);
+      z-index: 41;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .page {
+      position: relative;
+      z-index: 2;
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 52px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border: 4px solid var(--eu-yellow);
+      background: linear-gradient(180deg, rgba(0, 17, 78, 0.95), rgba(0, 7, 33, 0.96));
+      box-shadow: 0 0 0 4px #020816, 0 16px 0 var(--shadow);
+      padding: 14px 18px;
+      margin-bottom: 34px;
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 88px;
+      height: 88px;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.45));
+    }
+
+    .brand-text small {
+      display: block;
+      color: var(--eu-yellow-soft);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .brand-text strong {
+      display: block;
+      color: #fff;
+      font-size: clamp(18px, 3vw, 31px);
+      line-height: 1;
+      text-shadow: 3px 3px 0 #000, 0 0 14px rgba(255, 204, 0, 0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-mini {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pixel-btn,
+    .card a,
+    .card button,
+    .back-btn,
+    .cabinet-actions button,
+    .cabinet-actions a {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border: 3px solid var(--eu-yellow);
+      color: var(--eu-yellow);
+      background: #000e42;
+      box-shadow: 4px 4px 0 #000;
+      text-transform: uppercase;
+      text-decoration: none;
+      font-family: var(--pixel);
+      font-weight: 900;
+      letter-spacing: 0.055em;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease, background 0.12s ease;
+    }
+
+    .pixel-btn:hover,
+    .card a:hover,
+    .card button:hover,
+    .back-btn:hover,
+    .cabinet-actions button:hover,
+    .cabinet-actions a:hover {
+      transform: translate(-2px, -2px);
+      filter: brightness(1.15);
+      background: #002a8d;
+    }
+
+    .pixel-btn:active,
+    .card a:active,
+    .card button:active,
+    .back-btn:active,
+    .cabinet-actions button:active,
+    .cabinet-actions a:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #000;
+    }
+
+    .hero {
+      min-height: 66vh;
+      display: grid;
+      place-items: center;
+      padding: 28px 0 16px;
+    }
+
+    .arcade-frame {
+      width: min(960px, 100%);
+      border: 5px solid var(--eu-yellow);
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(0, 51, 153, 0.96), rgba(0, 8, 38, 0.98));
+      background-size: 22px 22px, 22px 22px, auto;
+      box-shadow: 0 0 0 6px #03081f, 0 24px 0 rgba(0,0,0,0.52), 0 0 36px rgba(255,204,0,0.2);
+      padding: clamp(24px, 5vw, 50px);
+      clip-path: polygon(0 18px, 18px 18px, 18px 0, calc(100% - 18px) 0, calc(100% - 18px) 18px, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 18px calc(100% - 18px), 0 calc(100% - 18px));
+    }
+
+    .kicker {
+      display: inline-block;
+      margin-bottom: 16px;
+      padding: 8px 12px;
+      color: var(--eu-blue-3);
+      background: var(--eu-yellow);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      box-shadow: 4px 4px 0 #000;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(38px, 8.4vw, 92px);
+      line-height: 0.93;
+      letter-spacing: -0.08em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow:
+        5px 5px 0 #000,
+        8px 8px 0 #1b2d80,
+        0 0 24px rgba(255, 204, 0, 0.35);
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 22px 0 0;
+      color: #dbe5ff;
+      font-size: clamp(15px, 2.1vw, 20px);
+      line-height: 1.6;
+    }
+
+    .coin {
+      margin: 28px 0 26px;
+      color: var(--eu-yellow-soft);
+      animation: blink 1.15s steps(2, start) infinite;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0.32; }
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .stage-card {
+      position: relative;
+      min-height: 230px;
+      padding: 20px;
+      border: 4px solid var(--eu-yellow);
+      background: linear-gradient(180deg, #001a73, #000926);
+      box-shadow: 8px 8px 0 #000;
+      cursor: pointer;
+      overflow: hidden;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .stage-card:hover {
+      transform: translate(-4px, -4px);
+      filter: brightness(1.18);
+    }
+
+    .stage-card::after {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      right: -30px;
+      top: -30px;
+      border: 3px dashed rgba(255, 204, 0, 0.45);
+      border-radius: 999px;
+    }
+
+    .stage-icon {
+      font-size: 54px;
+      color: var(--eu-yellow);
+      text-shadow: 4px 4px 0 #000;
+    }
+
+    .stage-card h2 {
+      margin: 12px 0 10px;
+      font-size: 27px;
+      text-transform: uppercase;
+    }
+
+    .stage-card p {
+      margin: 0;
+      color: #cbd8ff;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .counter {
+      display: inline-flex;
+      margin-top: 16px;
+      padding: 6px 8px;
+      color: #07133d;
+      background: var(--eu-yellow);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .section {
+      display: none;
+      animation: screenIn 0.26s ease both;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      margin: 18px 0 24px;
+      border-bottom: 4px solid var(--eu-yellow);
+      padding-bottom: 18px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(34px, 6vw, 62px);
+      line-height: 1;
+      text-transform: uppercase;
+      text-shadow: 4px 4px 0 #000;
+    }
+
+    .section-head p {
+      margin: 8px 0 0;
+      color: #dbe5ff;
+      max-width: 820px;
+      line-height: 1.5;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      margin: 0 0 20px;
+    }
+
+    .searchbox {
+      width: 100%;
+      padding: 14px 16px;
+      border: 3px solid var(--eu-yellow);
+      background: #00091e;
+      color: #fff;
+      font-family: var(--pixel);
+      font-size: 16px;
+      outline: none;
+      box-shadow: 4px 4px 0 #000;
+    }
+
+    .searchbox::placeholder {
+      color: #7b8cc9;
+    }
+
+    .legend {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 8px;
+      border: 2px solid currentColor;
+      background: rgba(0, 0, 0, 0.28);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .tag.ok { color: var(--ok); }
+    .tag.external { color: var(--eu-yellow-soft); }
+    .tag.pending { color: var(--danger); }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      min-height: 286px;
+      display: flex;
+      flex-direction: column;
+      border: 3px solid rgba(255, 204, 0, 0.92);
+      background:
+        linear-gradient(135deg, rgba(255, 204, 0, 0.05), transparent 35%),
+        var(--card);
+      box-shadow: 7px 7px 0 #000;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 92% 12%, rgba(255,204,0,0.2), transparent 66px),
+        linear-gradient(transparent 0 28px, rgba(255,255,255,0.045) 29px);
+      background-size: auto, 100% 30px;
+      pointer-events: none;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-number {
+      width: fit-content;
+      margin-bottom: 12px;
+      padding: 5px 8px;
+      background: var(--eu-yellow);
+      color: #07133d;
+      font-weight: 900;
+      box-shadow: 3px 3px 0 #000;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      line-height: 1.15;
+      color: #fff;
+      text-shadow: 3px 3px 0 #000;
+    }
+
+    .meta {
+      color: var(--eu-yellow-soft);
+      font-size: 13px;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .desc {
+      margin: 0 0 14px;
+      color: #d6e0ff;
+      line-height: 1.45;
+      font-size: 14px;
+      flex: 1;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .card button {
+      color: #d7e1ff;
+      border-color: #6f87ff;
+    }
+
+    .card .disabled {
+      opacity: 0.45;
+      pointer-events: none;
+      filter: grayscale(0.8);
+    }
+
+    .url-mini {
+      display: block;
+      margin-top: 12px;
+      color: #86a2ff;
+      font-size: 11px;
+      word-break: break-all;
+      opacity: 0.88;
+    }
+
+    .cabinet {
+      display: none;
+      margin: 28px 0 22px;
+      border: 5px solid var(--eu-yellow);
+      background: #000;
+      box-shadow: 0 0 0 5px #050816, 0 16px 0 rgba(0,0,0,0.54);
+    }
+
+    .cabinet.active {
+      display: block;
+    }
+
+    .cabinet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #001c70;
+      padding: 12px;
+      border-bottom: 4px solid var(--eu-yellow);
+    }
+
+    .cabinet-title {
+      font-weight: 900;
+      color: var(--eu-yellow);
+      text-transform: uppercase;
+    }
+
+    .cabinet-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cabinet-actions button,
+    .cabinet-actions a {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    iframe {
+      display: block;
+      width: 100%;
+      height: min(72vh, 720px);
+      border: 0;
+      background: #fff;
+    }
+
+    .empty {
+      display: none;
+      padding: 22px;
+      border: 3px dashed var(--eu-yellow);
+      color: var(--eu-yellow-soft);
+      background: rgba(0, 0, 0, 0.28);
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .footer-note {
+      margin-top: 34px;
+      padding: 14px 16px;
+      border-left: 5px solid var(--eu-yellow);
+      background: rgba(0,0,0,0.28);
+      color: #dbe5ff;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    .starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      color: var(--eu-yellow);
+      font-size: 16px;
+      animation: drift linear infinite;
+      text-shadow: 0 0 8px rgba(255, 204, 0, 0.75);
+    }
+
+    @keyframes drift {
+      from { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+      12% { opacity: 1; }
+      86% { opacity: 1; }
+      to { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 920px) {
+      .stage-grid,
+      .games-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .topbar {
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .page {
+        width: min(100% - 20px, 1180px);
+      }
+
+      .topbar,
+      .section-head,
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        flex-direction: column;
+      }
+
+      .nav-mini {
+        justify-content: flex-start;
+      }
+
+      .logo {
+        width: 72px;
+        height: 72px;
+      }
+
+      .stage-grid,
+      .games-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .arcade-frame {
+        padding: 22px;
+      }
+
+      h1 {
+        letter-spacing: -0.05em;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="starfield" aria-hidden="true" id="starfield"></div>
+
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 120 120" role="img" aria-label="IES La Fresneda">
+          <defs>
+            <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+              <stop stop-color="#003399"/>
+              <stop offset="1" stop-color="#000b2e"/>
+            </linearGradient>
+          </defs>
+          <rect x="8" y="8" width="104" height="104" rx="10" fill="url(#g)" stroke="#ffcc00" stroke-width="6"/>
+          <circle cx="60" cy="43" r="25" fill="none" stroke="#ffcc00" stroke-width="4" stroke-dasharray="4 7"/>
+          <text x="60" y="51" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="22" fill="#ffcc00">IES</text>
+          <text x="60" y="74" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="10" fill="#ffffff">LA FRESNEDA</text>
+          <path d="M22 93 H98" stroke="#ffcc00" stroke-width="4"/>
+        </svg>
+        <div class="brand-text">
+          <small>IES La Fresneda · Arcade educativo</small>
+          <strong>Juegos sobre Europa</strong>
+        </div>
+      </div>
+      <nav class="nav-mini" aria-label="Navegación principal">
+        <button class="pixel-btn" data-go="home">Inicio</button>
+        <button class="pixel-btn" data-stage="1eso">1.º ESO</button>
+        <button class="pixel-btn" data-stage="4eso">4.º ESO</button>
+        <button class="pixel-btn" data-stage="1bach">1.º Bach.</button>
+      </nav>
+    </header>
+
+    <section id="home" class="hero">
+      <div class="arcade-frame">
+        <span class="kicker">EU arcade / comunidad económica europea</span>
+        <h1>Juegos<br>sobre Europa</h1>
+        <p class="subtitle">
+          Acceso retro a los juegos HTML creados por el alumnado. Elige etapa, abre el juego en una pestaña nueva
+          o pruébalo dentro de la cabina si el sitio permite incrustarlo.
+        </p>
+        <div class="coin">▶ Pulsa Start para elegir nivel ◀</div>
+        <div class="stage-grid" id="stageGrid"></div>
+      </div>
+    </section>
+
+    <section id="stageView" class="section" aria-live="polite">
+      <div class="section-head">
+        <div>
+          <button class="back-btn" data-go="home">← Volver a inicio</button>
+          <h2 id="stageTitle">Etapa</h2>
+          <p id="stageSubtitle"></p>
+        </div>
+        <div class="legend" aria-label="Leyenda de estado">
+          <span class="tag ok">Jugable</span>
+          <span class="tag external">Revisar</span>
+          <span class="tag pending">Pendiente</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input id="searchInput" class="searchbox" type="search" placeholder="Buscar por título, autoría o tipo de juego..." />
+        <button class="pixel-btn" id="clearSearch">Limpiar</button>
+      </div>
+
+      <div id="cabinet" class="cabinet">
+        <div class="cabinet-top">
+          <div class="cabinet-title" id="cabinetTitle">Cabina de juego</div>
+          <div class="cabinet-actions">
+            <a id="cabinetOpen" href="#" target="_blank" rel="noopener noreferrer">Abrir fuera</a>
+            <button id="cabinetClose">Cerrar cabina</button>
+          </div>
+        </div>
+        <iframe id="gameFrame" title="Cabina de juego" loading="lazy"></iframe>
+      </div>
+
+      <div class="games-grid" id="gamesGrid"></div>
+      <div class="empty" id="emptyState">No hay resultados con esa búsqueda.</div>
+
+      <div class="footer-note">
+        Nota técnica: los juegos marcados como <strong>pendiente</strong> no tienen URL pública o usan una ruta local
+        de ordenador. Para que funcionen en esta web, primero deben subirse a GitHub Pages, Netlify, Tiiny Host
+        u otro servicio similar, y después sustituir la URL en el bloque de datos del archivo.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STAGES = {
+  "1eso": {
+    "name": "1.º ESO",
+    "subtitle": "Primer nivel arcade: juegos de iniciación sobre Europa y la UE.",
+    "icon": "①"
+  },
+  "4eso": {
+    "name": "4.º ESO",
+    "subtitle": "Retos, quiz, pasapalabras y juegos de geografía europea.",
+    "icon": "④"
+  },
+  "1bach": {
+    "name": "1.º Bachillerato",
+    "subtitle": "Selección de juegos avanzados publicados en GitHub Pages y Netlify.",
+    "icon": "B"
+  }
+};
+    const GAMES = [
+  {
+    "stage": "1eso",
+    "title": "Juegos UE IES La Fresneda",
+    "author": "Juego 1",
+    "desc": "Varios juegos sobre la Unión Europea.",
+    "url": "https://tecandas-commits.github.io/UE8/",
+    "type": "Quiz / varios",
+    "status": "playable"
+  },
+  {
+    "stage": "1eso",
+    "title": "Europa en 10",
+    "author": "Juego 2",
+    "desc": "Adivina el país y comprueba si pertenece a la Unión Europea.",
+    "url": "https://unakintron5000.github.io/Europan-IES/",
+    "type": "Adivina país",
+    "status": "playable"
+  },
+  {
+    "stage": "1eso",
+    "title": "Juego UE",
+    "author": "Juego 3",
+    "desc": "Adivina la capital, el idioma y otros datos de Europa. Enlace original local; hay que subirlo a GitHub o similar.",
+    "url": "",
+    "type": "Capitales / idioma",
+    "status": "pending"
+  },
+  {
+    "stage": "1eso",
+    "title": "Juego de Valeria",
+    "author": "Valeria",
+    "desc": "No se pudo subir a GitHub; figura como entregado en la tarea. Falta enlace público.",
+    "url": "",
+    "type": "Pendiente",
+    "status": "pending"
+  },
+  {
+    "stage": "1eso",
+    "title": "Europa Challenge SUPER",
+    "author": "Juego 5",
+    "desc": "Contesta preguntas sobre Europa y la Unión Europea.",
+    "url": "https://unakintron5000.github.io/ue3/",
+    "type": "Preguntas",
+    "status": "playable"
+  },
+  {
+    "stage": "1eso",
+    "title": "Hole.io + Quiz Europa",
+    "author": "Fabio",
+    "desc": "Juego tipo Hole.io combinado con quiz de Europa. Enlace original local; hay que publicarlo.",
+    "url": "",
+    "type": "Arcade + quiz",
+    "status": "pending"
+  },
+  {
+    "stage": "1eso",
+    "title": "Stickman Parkour Europa",
+    "author": "Abril",
+    "desc": "Juego de parkour con temática europea.",
+    "url": "https://stickman-parkour-europa-abrilgghtml.tiiny.site",
+    "type": "Plataformas",
+    "status": "playable"
+  },
+  {
+    "stage": "4eso",
+    "title": "Test de quince preguntas sobre la Unión Europea",
+    "author": "Hugo Rojo",
+    "desc": "Test de quince preguntas sobre la Unión Europea.",
+    "url": "https://hrs10010.github.io/ue4/",
+    "type": "Test",
+    "status": "playable"
+  },
+  {
+    "stage": "4eso",
+    "title": "Test de varias preguntas sobre la Unión Europea",
+    "author": "Daniel Suárez",
+    "desc": "Juego de preguntas sobre la Unión Europea.",
+    "url": "https://danielsp-collab.github.io/UE/",
+    "type": "Quiz",
+    "status": "playable"
+  },
+  {
+    "stage": "4eso",
+    "title": "Juego capitales Europa",
+    "author": "Pablo Juanes",
+    "desc": "Adivina la capital del país europeo sobre el que pinches.",
+    "url": "https://pabloj485.github.io/UE/",
+    "type": "Capitales",
+    "status": "playable"
+  },
+  {
+    "stage": "4eso",
+    "title": "Memory Europeo",
+    "author": "Esther Rodríguez",
+    "desc": "Juego de memoria con temática europea.",
+    "url": "https://esther349-could.github.io/UE/",
+    "type": "Memoria",
+    "status": "playable"
+  },
+  {
+    "stage": "4eso",
+    "title": "Gran Reto de la Unión Europea",
+    "author": "Gonzalo Fernández Casas",
+    "desc": "Juego de preguntas sobre Europa y la UE.",
+    "url": "https://gfcgfcgfc.github.io/UEE/",
+    "type": "Preguntas",
+    "status": "playable"
+  },
+  {
+    "stage": "4eso",
+    "title": "Encuentra la bandera de cada país",
+    "author": "Yaiza Iglesias González",
+    "desc": "Actividad para localizar la bandera correspondiente a cada país. Enlace compartido desde ChatGPT Canvas.",
+    "url": "https://chatgpt.com/canvas/shared/6a0b04a092b08191b3141826b728cca0",
+    "type": "Banderas",
+    "status": "external"
+  },
+  {
+    "stage": "4eso",
+    "title": "EuroRoyale Tactical Edition",
+    "author": "Javier Pérez Fernández",
+    "desc": "Juego de geografía con dinámica competitiva.",
+    "url": "https://otowa67.github.io/europa/",
+    "type": "Geografía",
+    "status": "playable"
+  },
+  {
+    "stage": "4eso",
+    "title": "El Rosco Europeo",
+    "author": "Mateo Fernández Valdés",
+    "desc": "Pasapalabra educativo sobre Europa.",
+    "url": "https://mateofernandezvaldes35-gif.github.io/mateo-eu/",
+    "type": "Pasapalabra",
+    "status": "playable"
+  },
+  {
+    "stage": "4eso",
+    "title": "Pasapalabra de Europa",
+    "author": "Carlos Sarachaga Álvarez",
+    "desc": "Rosco de preguntas sobre Europa.",
+    "url": "https://carlossarachaga53-stack.github.io/Carlos-UE/",
+    "type": "Pasapalabra",
+    "status": "playable"
+  },
+  {
+    "stage": "4eso",
+    "title": "Test sobre el Día de la UE",
+    "author": "Mauro Fernández Morán",
+    "desc": "Test de preguntas sobre el Día de la Unión Europea.",
+    "url": "https://elmauringuapin88-tech.github.io/DIA-DE-LA-UE-MAURO/",
+    "type": "Test",
+    "status": "playable"
+  },
+  {
+    "stage": "4eso",
+    "title": "Quiz de preguntas",
+    "author": "Daniela López García",
+    "desc": "Quiz de preguntas sobre Europa y la Unión Europea.",
+    "url": "https://sl1nk.com/c5oqpjl",
+    "type": "Quiz",
+    "status": "external"
+  },
+  {
+    "stage": "4eso",
+    "title": "Euro Runner",
+    "author": "Jorge Arias Gutiérrez",
+    "desc": "Geometry Dash de la Unión Europea.",
+    "url": "https://euro-runner.netlify.app/",
+    "type": "Runner",
+    "status": "playable"
+  },
+  {
+    "stage": "4eso",
+    "title": "Pasapalabra Unión Europea",
+    "author": "Helena Cascón Alonso",
+    "desc": "Pasapalabra europeo.",
+    "url": "https://helenaalns.github.io/Pasapalabras-europeo/",
+    "type": "Pasapalabra",
+    "status": "playable"
+  },
+  {
+    "stage": "4eso",
+    "title": "EuroAventura 2026: Día de Europa",
+    "author": "Soraya Pitra Perrone",
+    "desc": "Juego UE. Enlace original local; hay que publicarlo para poder jugar desde la web.",
+    "url": "",
+    "type": "Pendiente",
+    "status": "pending"
+  },
+  {
+    "stage": "4eso",
+    "title": "Pasapalabra en OneCompiler",
+    "author": "Enrique Chernichero Rodríguez",
+    "desc": "Pasapalabra abierto en editor/intérprete HTML externo.",
+    "url": "https://onecompiler.com/html/44psd8k7v",
+    "type": "Pasapalabra",
+    "status": "external"
+  },
+  {
+    "stage": "1bach",
+    "title": "UE9May",
+    "author": "1.º Bachillerato",
+    "desc": "Juego publicado en GitHub Pages con temática del Día de Europa.",
+    "url": "https://tecnofres.github.io/UE9May/",
+    "type": "UE / Día de Europa",
+    "status": "playable"
+  },
+  {
+    "stage": "1bach",
+    "title": "PabloC",
+    "author": "1.º Bachillerato",
+    "desc": "Juego europeo publicado en GitHub Pages.",
+    "url": "https://tecandas-commits.github.io/pabloC/",
+    "type": "Juego HTML",
+    "status": "playable"
+  },
+  {
+    "stage": "1bach",
+    "title": "EU Defender",
+    "author": "1.º Bachillerato",
+    "desc": "Juego de defensa con temática de la Unión Europea.",
+    "url": "https://sgheducacion.github.io/EU-Defender/",
+    "type": "Arcade",
+    "status": "playable"
+  },
+  {
+    "stage": "1bach",
+    "title": "Ariad",
+    "author": "1.º Bachillerato",
+    "desc": "Juego europeo publicado en GitHub Pages.",
+    "url": "https://tecandas-commits.github.io/Ariad/",
+    "type": "Juego HTML",
+    "status": "playable"
+  },
+  {
+    "stage": "1bach",
+    "title": "Index HTML 1",
+    "author": "1.º Bachillerato",
+    "desc": "Juego europeo publicado en GitHub Pages.",
+    "url": "https://iiyang.github.io/index.html-1-/",
+    "type": "Juego HTML",
+    "status": "playable"
+  },
+  {
+    "stage": "1bach",
+    "title": "UE1",
+    "author": "1.º Bachillerato",
+    "desc": "Juego europeo publicado en GitHub Pages.",
+    "url": "https://luciallerasuarez08-boop.github.io/UE1/",
+    "type": "Juego HTML",
+    "status": "playable"
+  },
+  {
+    "stage": "1bach",
+    "title": "UE26",
+    "author": "1.º Bachillerato",
+    "desc": "Juego europeo publicado en GitHub Pages.",
+    "url": "https://ainararodriguezlopez12-ctrl.github.io/UE26/",
+    "type": "Juego HTML",
+    "status": "playable"
+  },
+  {
+    "stage": "1bach",
+    "title": "UE26 alternativa",
+    "author": "1.º Bachillerato",
+    "desc": "Segundo enlace asociado a UE26. Conviene comprobar si funciona al publicarlo.",
+    "url": "https://ainararodriguezlopez12-ctrl.github.io/.ue26/",
+    "type": "Alternativa",
+    "status": "external"
+  },
+  {
+    "stage": "1bach",
+    "title": "Europa en la nube",
+    "author": "1.º Bachillerato",
+    "desc": "Juego europeo publicado en GitHub Pages.",
+    "url": "https://luzcasmen19.github.io/europaenlanuube",
+    "type": "Juego HTML",
+    "status": "playable"
+  },
+  {
+    "stage": "1bach",
+    "title": "CyberEuropa",
+    "author": "1.º Bachillerato",
+    "desc": "Juego con temática europea y ciberseguridad.",
+    "url": "https://adrisanchez2008.github.io/cybereuropa/",
+    "type": "Ciberseguridad",
+    "status": "playable"
+  },
+  {
+    "stage": "1bach",
+    "title": "Mi juego interactivo",
+    "author": "1.º Bachillerato",
+    "desc": "Juego interactivo sobre Europa.",
+    "url": "https://coankajbja.github.io/Mi-juego-interactivo/",
+    "type": "Interactivo",
+    "status": "playable"
+  },
+  {
+    "stage": "1bach",
+    "title": "IHG",
+    "author": "1.º Bachillerato",
+    "desc": "Juego europeo publicado en GitHub Pages.",
+    "url": "https://ineshg43.github.io/IHG-.github.io/",
+    "type": "Juego HTML",
+    "status": "playable"
+  },
+  {
+    "stage": "1bach",
+    "title": "Gilded Griffin",
+    "author": "1.º Bachillerato",
+    "desc": "Juego europeo publicado en Netlify.",
+    "url": "https://gilded-griffin-367ace.netlify.app/",
+    "type": "Juego HTML",
+    "status": "playable"
+  }
+];
+
+    let currentStage = null;
+
+    const home = document.getElementById("home");
+    const stageView = document.getElementById("stageView");
+    const stageGrid = document.getElementById("stageGrid");
+    const gamesGrid = document.getElementById("gamesGrid");
+    const stageTitle = document.getElementById("stageTitle");
+    const stageSubtitle = document.getElementById("stageSubtitle");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearch = document.getElementById("clearSearch");
+    const emptyState = document.getElementById("emptyState");
+    const cabinet = document.getElementById("cabinet");
+    const cabinetTitle = document.getElementById("cabinetTitle");
+    const cabinetOpen = document.getElementById("cabinetOpen");
+    const cabinetClose = document.getElementById("cabinetClose");
+    const gameFrame = document.getElementById("gameFrame");
+
+    function playableCount(stageKey) {
+      return GAMES.filter(game => game.stage === stageKey && game.url).length;
+    }
+
+    function totalCount(stageKey) {
+      return GAMES.filter(game => game.stage === stageKey).length;
+    }
+
+    function statusLabel(status) {
+      if (status === "pending") return "Pendiente";
+      if (status === "external") return "Revisar";
+      return "Jugable";
+    }
+
+    function statusClass(status) {
+      if (status === "pending") return "pending";
+      if (status === "external") return "external";
+      return "ok";
+    }
+
+    function safeText(text) {
+      return String(text ?? "");
+    }
+
+    function buildStageCards() {
+      stageGrid.innerHTML = Object.entries(STAGES).map(([key, stage]) => `
+        <article class="stage-card" role="button" tabindex="0" data-stage="${key}" aria-label="Abrir juegos de ${stage.name}">
+          <div class="stage-icon">${stage.icon}</div>
+          <h2>${stage.name}</h2>
+          <p>${stage.subtitle}</p>
+          <span class="counter">${playableCount(key)} jugables / ${totalCount(key)} registros</span>
+        </article>
+      `).join("");
+
+      stageGrid.querySelectorAll(".stage-card").forEach(card => {
+        card.addEventListener("click", () => showStage(card.dataset.stage));
+        card.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            showStage(card.dataset.stage);
+          }
+        });
+      });
+    }
+
+    function showHome() {
+      currentStage = null;
+      home.classList.remove("hidden");
+      stageView.classList.remove("active");
+      closeCabinet();
+      searchInput.value = "";
+      history.replaceState(null, "", "#inicio");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showStage(stageKey) {
+      currentStage = stageKey;
+      const stage = STAGES[stageKey];
+      if (!stage) return showHome();
+
+      home.classList.add("hidden");
+      stageView.classList.add("active");
+      stageTitle.textContent = `Nivel ${stage.name}`;
+      stageSubtitle.textContent = stage.subtitle;
+      searchInput.value = "";
+      renderGames();
+      closeCabinet();
+      history.replaceState(null, "", `#${stageKey}`);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderGames() {
+      if (!currentStage) return;
+
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = GAMES
+        .filter(game => game.stage === currentStage)
+        .filter(game => {
+          const haystack = [game.title, game.author, game.desc, game.type, game.url].join(" ").toLowerCase();
+          return !query || haystack.includes(query);
+        });
+
+      gamesGrid.innerHTML = filtered.map((game, index) => {
+        const hasUrl = Boolean(game.url);
+        const tagClass = statusClass(game.status);
+        const tag = statusLabel(game.status);
+        const urlText = hasUrl ? `<span class="url-mini">${game.url}</span>` : `<span class="url-mini">Sin enlace público todavía</span>`;
+        const playButton = hasUrl
+          ? `<a href="${game.url}" target="_blank" rel="noopener noreferrer">Jugar ↗</a>
+             <button type="button" data-cabinet="${game.url}" data-title="${game.title}">Cabina</button>`
+          : `<a class="disabled" aria-disabled="true">Pendiente</a>`;
+
+        return `
+          <article class="card">
+            <div class="card-number">#${String(index + 1).padStart(2, "0")} <span class="tag ${tagClass}">${tag}</span></div>
+            <h3>${safeText(game.title)}</h3>
+            <div class="meta">${safeText(game.author)} · ${safeText(game.type)}</div>
+            <p class="desc">${safeText(game.desc)}</p>
+            <div class="card-actions">${playButton}</div>
+            ${urlText}
+          </article>
+        `;
+      }).join("");
+
+      emptyState.style.display = filtered.length ? "none" : "block";
+
+      gamesGrid.querySelectorAll("[data-cabinet]").forEach(button => {
+        button.addEventListener("click", () => openCabinet(button.dataset.cabinet, button.dataset.title));
+      });
+    }
+
+    function openCabinet(url, title) {
+      cabinet.classList.add("active");
+      cabinetTitle.textContent = `Cabina: ${title}`;
+      cabinetOpen.href = url;
+      gameFrame.src = url;
+      cabinet.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function closeCabinet() {
+      cabinet.classList.remove("active");
+      gameFrame.removeAttribute("src");
+      cabinetOpen.href = "#";
+      cabinetTitle.textContent = "Cabina de juego";
+    }
+
+    function createStars() {
+      const starfield = document.getElementById("starfield");
+      const total = 34;
+      for (let i = 0; i < total; i++) {
+        const star = document.createElement("span");
+        star.className = "star";
+        star.textContent = "★";
+        star.style.left = `${Math.random() * 100}vw`;
+        star.style.animationDuration = `${10 + Math.random() * 16}s`;
+        star.style.animationDelay = `${-Math.random() * 18}s`;
+        star.style.opacity = `${0.35 + Math.random() * 0.65}`;
+        starfield.appendChild(star);
+      }
+    }
+
+    document.querySelectorAll("[data-stage]").forEach(button => {
+      button.addEventListener("click", () => showStage(button.dataset.stage));
+    });
+
+    document.querySelectorAll("[data-go='home']").forEach(button => {
+      button.addEventListener("click", showHome);
+    });
+
+    searchInput.addEventListener("input", renderGames);
+    clearSearch.addEventListener("click", () => {
+      searchInput.value = "";
+      renderGames();
+      searchInput.focus();
+    });
+
+    cabinetClose.addEventListener("click", closeCabinet);
+
+    window.addEventListener("hashchange", () => {
+      const hash = location.hash.replace("#", "");
+      if (STAGES[hash]) showStage(hash);
+      else showHome();
+    });
+
+    buildStageCards();
+    createStars();
+
+    const initialHash = location.hash.replace("#", "");
+    if (STAGES[initialHash]) {
+      showStage(initialHash);
+    } else {
+      showHome();
+    }
+  </script>
+</body>
+</html>
